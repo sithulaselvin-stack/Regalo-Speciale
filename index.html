@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Regalo Speciale</title>
+    <style>
+        /* SFONDO NERO CON LUCE ROSATA */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #3d0a1a 0%, #000000 80%);
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        /* 1. CORNICE DI CESPUGLI CONTINUA */
+        .frame-side {
+            position: absolute;
+            z-index: 100;
+            display: flex;
+            pointer-events: none;
+        }
+        .top { top: -30px; left: 0; width: 100%; height: 120px; flex-direction: row; }
+        .bottom { bottom: -30px; left: 0; width: 100%; height: 120px; flex-direction: row; }
+        .left { top: 0; left: -30px; height: 100%; width: 120px; flex-direction: column; }
+        .right { top: 0; right: -30px; height: 100%; width: 120px; flex-direction: column; }
+
+        .bush {
+            flex: 1 0 150px;
+            height: 100%;
+            background: radial-gradient(circle at center, #1b4332 0%, #081c15 100%);
+            border-radius: 50% 50% 40% 40%;
+            position: relative;
+            margin: -10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ROSE NEI CESPUGLI */
+        .rose-container {
+            position: relative;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .rose-petal-1 {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            background: #a41331;
+            border-radius: 50% 0 50% 50%;
+            transform: rotate(15deg);
+        }
+        .rose-petal-2 {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            background: #c9184a;
+            border-radius: 0 50% 50% 50%;
+            transform: rotate(60deg);
+        }
+        .rose-petal-3 {
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            background: #ff4d6d;
+            border-radius: 50%;
+        }
+        .rose-petal-inner {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: #ff758f;
+            border-radius: 50%;
+            box-shadow: inset 0 0 4px #fff;
+        }
+
+        /* 2. PIOGGIA DENSA DI PETALI */
+        .petal {
+            position: absolute;
+            background: #ffb7c5;
+            border-radius: 150% 0 150% 150%;
+            opacity: 0.8;
+            z-index: 50;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* 3. LE LETTERE */
+        .letter {
+            position: absolute;
+            width: 120px;
+            height: 80px;
+            border-radius: 5px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .letter:hover {
+            transform: scale(1.1);
+        }
+        .letter::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0;
+            border-left: 60px solid transparent;
+            border-right: 60px solid transparent;
+            border-top: 40px solid rgba(0,0,0,0.1);
+        }
+
+        /* Posizioni Lettere */
+        .red { top: 25%; left: 20%; background: #c9184a; }
+        .pink { top: 30%; right: 20%; background: #ff8fa3; }
+        .white-pink { bottom: 30%; left: 22%; background: white; border: 2px solid #ffb3c6; color: #ffb3c6; }
+        .white-red { bottom: 25%; right: 22%; background: white; border: 2px solid #c9184a; color: #c9184a; }
+        
+        /* Nuova Lettera Centrale per i 5 Mesi */
+        .gold-center { 
+            top: 50%; 
+            left: 50%; 
+            transform: translate(-50%, -50%); 
+            background: #ffe45e; 
+            border: 2px solid #ffb703;
+            z-index: 70;
+        }
+        .gold-center:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .seal { font-size: 22px; pointer-events: none; }
+
+        /* 4. SCHERMATA CONTENUTO LETTERE (MODALE) */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            max-width: 450px;
+            width: 85%;
+            text-align: center;
+            box-shadow: 0 5px 30px rgba(255, 77, 109, 0.4);
+            position: relative;
+            animation: openModal 0.4s ease;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        @keyframes openModal {
+            from { transform: scale(0.7); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .close-btn {
+            position: absolute;
+            top: 5px; right: 15px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #aaa;
+        }
+        .close-btn:hover { color: #000; }
+        
+        .modal-text {
+            font-size: 16px;
+            color: #333;
+            margin-top: 15px;
+            line-height: 1.6;
+            font-weight: 500;
+            white-space: pre-line;
+        }
+        .modal-img {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 8px;
+            object-fit: contain;
+            margin: 0 auto;
+            display: block;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        /* 5. CUORI E BOLLE SULLO SCHERMO */
+        .heart {
+            position: absolute;
+            font-size: 2.2rem;
+            opacity: 0.8;
+            z-index: 55;
+            filter: drop-shadow(0 0 8px rgba(255, 143, 163, 0.6));
+        }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4), rgba(255,255,255,0) 70%);
+            box-shadow: inset -5px -5px 15px rgba(244,143,177,0.2), inset 5px 5px 10px rgba(129,212,250,0.2);
+            animation: floatUp 15s infinite ease-in-out;
+            z-index: 40;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) scale(0.8); opacity: 0; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="frame-side top">
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+    </div>
+    <div class="frame-side bottom">
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+    </div>
+    <div class="frame-side left">
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+    </div>
+    <div class="frame-side right">
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+        <div class="bush"><div class="rose-container"><div class="rose-petal-1"></div><div class="rose-petal-2"></div><div class="rose-petal-3"></div><div class="rose-petal-inner"></div></div></div>
+    </div>
+
+    <div class="letter red" onclick="openLetter('red')"><span class="seal">❤️</span></div>
+    <div class="letter pink" onclick="openLetter('pink')"><span class="seal">💖</span></div>
+    <div class="letter white-pink" onclick="openLetter('white-pink')"><span class="seal">💗</span></div>
+    <div class="letter white-red" onclick="openLetter('white-red')"><span class="seal">🌹</span></div>
+    
+    <div class="letter gold-center" onclick="openLetter('anniversary')"><span class="seal">💝</span></div>
+
+    <div class="modal" id="letterModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeLetter()">&times;</span>
+            <img class="modal-img" id="modalImg" src="" onerror="handleImgFallback(this)">
+            <div class="modal-text" id="modalText"></div>
+        </div>
+    </div>
+
+    <div class="heart" style="top:42%; left:10%;">💕</div>
+    <div class="heart" style="top:68%; left:12%;">💕</div>
+    <div class="heart" style="top:18%; left:78%;">💕</div>
+    <div class="heart" style="top:48%; left:85%;">💕</div>
+    <div class="heart" style="top:15%; left:25%;">💕</div>
+    <div class="heart" style="top:75%; left:75%;">💕</div>
+
+    <div class="bubble" style="width:40px; height:40px; left:20%; animation-delay:0s;"></div>
+    <div class="bubble" style="width:25px; height:25px; left:60%; animation-delay:3s;"></div>
+    <div class="bubble" style="width:50px; height:50px; left:80%; animation-delay:1s;"></div>
+
+    <script>
+        // Generatore di Petali Densi
+        for (let i = 0; i < 70; i++) {
+            let petal = document.createElement('div');
+            petal.className = 'petal';
+            petal.style.left = Math.random() * 100 + 'vw';
+            petal.style.width = (Math.random() * 12 + 6) + 'px';
+            petal.style.height = petal.style.width;
+            petal.style.animationDuration = (Math.random() * 4 + 4) + 's';
+            petal.style.animationDelay = Math.random() * 6 + 's';
+            document.body.appendChild(petal);
+        }
+
+        function handleImgFallback(imgElement) {
+            if (imgElement.src.endsWith(".jpeg")) {
+                imgElement.src = imgElement.src.replace(".jpeg", ".png");
+            } else if (imgElement.src.endsWith(".png")) {
+                imgElement.src = imgElement.src.replace(".png", ".jpg");
+            } else if (imgElement.src.endsWith(".jpg")) {
+                imgElement.src = imgElement.src.replace(".jpg", ".jpeg");
+            }
+        }
+
+        // Configurazione contenuti lettere (Testi e Immagini)
+        function openLetter(type) {
+            let text = "";
+            let imgSource = "";
+            let showImg = true;
+
+            if (type === 'red') {
+                imgSource = "chat.png";
+                text = "Fin dal primo giorno in cui ci siam scritti io mi son sentito più che bene con te e mi hai reso felice ogni giorno anche nei momenti duri.";
+            } else if (type === 'pink') {
+                imgSource = "linguetta.jpeg";
+                text = "Te mi fai sentire bene, mi fai sentire a mio agio ed è sempre bello parlare con te.";
+            } else if (type === 'white-pink') {
+                imgSource = "io 2.jpeg";
+                text = "Amore te rimarrai sempre nel mio cuore dovunque io vada e ti amerò per sempre fino alla fine qualunque cosa succeda.";
+            } else if (type === 'white-red') {
+                imgSource = "lei telefono.jpeg";
+                text = "Te sei la ragazza che mi ha fatto provare per la prima volta cosè l'amore e son molto contento di stare con te. Te per me sei la persona più speciale del mondo e ti amo molto più di quanto tu creda.";
+            } else if (type === 'anniversary') {
+                showImg = false;
+                text = "Amore oggi io e te facciamo ben 5 mesi di relazione e in questo ultimo periodo son la persona più felice del mondo non perchè son insieme a una ragazza a caso ma perchè son insieme a te amore, te sei speciale nel senso buono nel senso che mi fai sentire davvere a mio agio assieme. So che certe volte son pesante e rompo spesso ma questa cosa significa che io voglio o avere la tua attenzione anche se non lo chiedo spesso o solamente vedere come stai, che sta facendo la mia adorata ragazza. La nostra relazione è un pò complicata non è normale come le altre relazioni io e te siamo separati dalla distanza purtroppo e ci vedevamo almeno una volta a settimana dal vivo ed era l'unico momento in cui potevamo passare assieme, però va bene così questa distanza non è per sempre se la nostra relazione rimane così e che riusiamo a continuare questo viaggio assieme e di crescere assieme, potremmo vivere assieme e vivere una vita felice. So che normalmente faccio lettere e origami ma questa volta ho deciso di fare questo per stupirti spero. Comunque amore te sei la mia vita, io tengo molto a te ci sono dei momenti in cui io penso solo a te a nient'altro e ci son altri momenti che piango per te quando stai male, non stai bene, succede qualche problema ma tutto questo solo perchè ti amo veramente. Spero con tutto il mio cuore che la nostra relazione continui. Ti amo tanto. Con tanto amore il tuo Sithu 💕";
+            }
+
+            document.getElementById('modalText').innerText = text;
+            
+            let imgElement = document.getElementById('modalImg');
+            if (showImg) {
+                imgElement.src = imgSource;
+                imgElement.style.display = 'block';
+            } else {
+                imgElement.src = "";
+                imgElement.style.display = 'none';
+            }
+            
+            document.getElementById('letterModal').style.display = 'flex';
+        }
+
+        function closeLetter() {
+            document.getElementById('letterModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
